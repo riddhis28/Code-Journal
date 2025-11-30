@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SimplyCare – Login</title>
+<style>
+    :root {
+        --primary: #5CB4B4;
+        --primary-dark: #4a9b9b;
+        --accent: #9b7ddc;
+        --bg: #f4fbfb;
+        --card-bg: #ffffff;
+        --font-big: 20px;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: var(--bg);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        background: var(--card-bg);
+        width: 380px;
+        padding: 30px;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .logo {
+        width: 85px;
+        height: auto;
+        margin-bottom: 10px;
+    }
+
+    h2 {
+        margin: 5px 0 20px;
+        color: var(--primary-dark);
+        font-size: 26px;
+    }
+
+    input {
+        width: 90%;
+        padding: 14px;
+        font-size: var(--font-big);
+        border: 2px solid var(--primary);
+        border-radius: 10px;
+        margin: 10px 0;
+    }
+
+    button {
+        width: 95%;
+        padding: 14px;
+        background: var(--primary);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: var(--primary-dark);
+    }
+
+    a {
+        color: var(--accent);
+        font-size: 18px;
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <img src="logo-dt.png" class="logo" alt="SimplyCare Logo">
+    <h2>SimplyCare Login</h2>
+
+    <form action="simplycare.html">
+        <input type="email" placeholder="Email" required>
+        <input type="password" placeholder="Password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p style="margin-top: 15px;">Don’t have an account?  
+    <br><a href="signup.html">Create Account</a></p>
+</div>
+
+</body>
+</html>

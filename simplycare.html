@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>CareConnect — Senior Companion</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root{
+      /* SOFT TEAL + VIOLET PALETTE (elder-friendly) */
+      --bg: linear-gradient(180deg,#fbfcfd,#f7fbfa);
+      --primary: #178f8a;    /* deep teal */
+      --accent:  #8c6ad8;    /* soft violet */
+      --accent-2:#b6a0f0;    /* lighter violet */
+      --muted:   #5d6b6b;
+      --card-radius:16px;
+      --shadow: 0 10px 30px rgba(18,24,30,0.08);
+      --max-width:1150px;
+
+      /* global typography scaling */
+      --base-font-size: 18px; /* default base - will be multiplied */
+      --scale: 1.;          /* default scale for seniors (increases actual sizes) */
+    }
+
+    /* apply scaling everywhere */
+    html,body{height:100%;font-size:calc(var(--base-font-size) * var(--scale));}
+    body{
+      margin:0;
+      font-family:'Nunito',system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      background:var(--bg);
+      color:#12202b;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+    }
+    .container{max-width:var(--max-width);margin:0 auto;padding:AUTO;}
+
+    /* HEADER */
+    header{
+      background: linear-gradient(135deg,var(--accent),var(--primary));
+      color:white;
+      padding:20px 18px;
+      box-shadow:0 6px 28px rgba(8,12,20,0.12);
+    }
+    .header-inner{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+    .brand{display:flex;align-items:center;gap:14px;cursor:pointer}
+    .logo-img{width:68px;height:68px;border-radius:12px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,0.12)}
+    .brand h1{font-family:'Poppins',sans-serif;font-size:1.6rem;margin:0}
+    .tagline{opacity:0.92;font-size:0.95rem}
+
+    /* header right area - greeting + controls + login/signup */
+    .header-right{display:flex;align-items:center;gap:12px}
+    #greeting{font-family:'Poppins',sans-serif;color:#fff;font-weight:700;font-size:1rem;margin-right:8px}
+    .font-controls{display:flex;gap:8px;align-items:center}
+    .font-controls button{padding:8px 10px;border-radius:8px;border:0;cursor:pointer;background:#fff;color:var(--primary);font-weight:700}
+    .auth-buttons{display:flex;gap:8px;align-items:center}
+    .auth-buttons a{padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.95rem}
+    .login-btn{background:white;color:var(--primary)}
+    .signup-btn{background:var(--accent-2);color:#092025}
+
+    /* NAV */
+    nav{background:#fff;padding:10px 0;box-shadow:0 6px 20px rgba(10,20,40,0.04);position:sticky;top:0;z-index:40}
+    .nav-inner{max-width:var(--max-width);margin:0 auto;display:flex;justify-content:center;gap:10px;padding:0 18px;}
+    .nav-link{background:transparent;border:0;padding:10px 16px;border-radius:12px;color:var(--primary);font-weight:700;cursor:pointer;text-decoration:none}
+    .nav-link:hover{background:rgba(140,106,216,0.08)}
+    .nav-link.active{background:linear-gradient(90deg,var(--accent),var(--primary));color:white}
+
+    main{max-width:var(--max-width);margin:26px auto;padding:0 18px 60px;}
+
+    /* Grid layout */
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start}
+    @media (max-width:1000px){ .grid{grid-template-columns:1fr} }
+
+    /* Card */
+    .card{background:white;border-radius:var(--card-radius);padding:18px;box-shadow:var(--shadow)}
+    .card h2{font-family:'Poppins',sans-serif;color:var(--primary);margin:0 0 8px 0}
+    .muted{color:var(--muted);font-size:0.95rem}
+
+    /* Reminders */
+    .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .rem-item{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:#f6fffd}
+    .rem-item .info{display:flex;flex-direction:column}
+    .rem-actions{display:flex;gap:8px;align-items:center}
+
+    /* inputs/buttons */
+    .row{display:flex;gap:10px;align-items:center}
+    input[type="text"], input[type="time"], input[type="date"], select, textarea{
+      padding:12px;border:1px solid #e6eef0;border-radius:10px;font-size:1rem;outline:none;width:100%;
+    }
+    button.primary{
+      background:linear-gradient(90deg,var(--accent),var(--primary));color:white;border:0;padding:12px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:1rem;
+    }
+    button.ghost{background:white;border:1px solid #e7eefc;padding:10px 12px;border-radius:10px;cursor:pointer}
+
+    /* AI chat */
+    .chat-panel{display:flex;flex-direction:column;gap:10px}
+    .chat-window{background:#fff;border-radius:12px;padding:12px;height:320px;overflow:auto;border:1px solid #eef4ff}
+    .msg{display:flex;margin-bottom:8px;align-items:flex-start;gap:8px}
+    .msg.user{justify-content:flex-end}
+    .bubble{max-width:78%;padding:10px 12px;border-radius:12px;background:linear-gradient(180deg,#f3f8ff,#f7fbff);color:#06213a;box-shadow:0 4px 12px rgba(10,20,50,0.04);font-size:1rem}
+    .bubble.bot{background:linear-gradient(180deg,#fbf8ff,#f2f0ff)}
+
+    /* small utilities */
+    .assist-card{background:#fbfbff;border-radius:12px;padding:12px;border-top:4px solid var(--accent)}
+    .contact-links a{display:inline-block;background:linear-gradient(90deg,var(--accent-2),var(--accent));color:white;padding:10px;border-radius:10px;text-decoration:none;font-weight:700;text-align:center}
+    .whatsapp-link{display:inline-block;background:#25D366;color:white;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700;}
+
+    footer{margin-top:30px;text-align:center;color:var(--muted);font-size:0.95rem}
+
+    /* toast */
+    .toast{position:fixed;right:20px;bottom:30px;background:linear-gradient(90deg,var(--accent),var(--primary));color:white;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:9999}
+
+    @media (max-width:640px){
+      .brand h1{font-size:1.15rem}
+      header{padding:14px}
+      .chat-window{height:220px}
+      .nav-inner{overflow:auto}
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="container header-inner">
+      <div class="brand" role="button" aria-label="Go home" onclick="showPage('dashboard')">
+        <img src="logo-dt.png" alt="CareConnect logo" class="logo-img">
+        <div>
+          <h1>CareConnect</h1>
+          <div class="tagline">Your trusted digital companion for seniors</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div id="greeting" aria-live="polite"></div>
+
+        <!-- text-size controls (changes --scale) -->
+        <div class="font-controls" title="Text size">
+          <button onclick="setTextSize('normal')" aria-label="Normal">A</button>
+          <button onclick="setTextSize('big')" aria-label="Big">A+</button>
+          <button onclick="setTextSize('verybig')" aria-label="Very Big">A++</button>
+        </div>
+
+        <!-- login/signup (not in nav) -->
+        <div class="auth-buttons">
+          <a class="login-btn" href="login.html">Login</a>
+          <a class="signup-btn" href="signup.html">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a class="nav-link active" data-page="dashboard" href="#" onclick="navClick(event)">Dashboard</a>
+      <a class="nav-link" data-page="remindersPage" href="#" onclick="navClick(event)">Reminders</a>
+      <a class="nav-link" data-page="tutorialsPage" href="#" onclick="navClick(event)">Tutorials</a>
+      <a class="nav-link" data-page="assistancePage" href="#" onclick="navClick(event)">Assistance</a>
+      <a class="nav-link" data-page="contactPage" href="#" onclick="navClick(event)">Contact</a>
+      <a class="nav-link" data-page="favoritesPage" href="#" onclick="navClick(event)">Favorites</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="page" role="region" aria-labelledby="dashboard-heading">
+      <div class="container">
+        <h2 id="dashboard-heading">Care Dashboard</h2>
+        <p class="muted">Overview of today's reminders, calendar, and built-in AI assistant.</p>
+
+        <div class="grid" style="margin-top:16px">
+          <!-- left column -->
+          <div>
+            <!-- Today's Reminders -->
+            <div class="card" aria-live="polite">
+              <h2>Today's Reminders</h2>
+              <div class="muted">Add reminders for medications, walks, appointments</div>
+
+              <div class="list" id="reminderList" aria-label="Reminders list"></div>
+
+              <div style="margin-top:12px" class="row">
+                <!-- medication dropdown + custom -->
+                <select id="medPreset" aria-label="Medication options" style="max-width:320px;">
+                  <option value="">Select medication</option>
+                  <option value="Take BP Tablet">Take BP Tablet</option>
+                  <option value="Take Diabetes Medicine">Take Diabetes Medicine</option>
+                  <option value="Take Thyroid Tablet">Take Thyroid Tablet</option>
+                  <option value="Take Vitamin D Tablet">Take Vitamin D Tablet</option>
+                  <option value="Take Injection">Take Injection</option>
+                  <option value="Drink Warm Water">Drink Warm Water</option>
+                </select>
+
+                <input id="reminderText" type="text" placeholder="Or type custom reminder" aria-label="Reminder text">
+                <input id="reminderTime" type="time" aria-label="Reminder time">
+
+                <button id="addReminder" class="primary" aria-label="Add reminder">Add</button>
+              </div>
+            </div>
+
+            <!-- Calendar & Map -->
+            <div class="card" style="margin-top:18px" id="tutorialsWidget">
+              <h2>Calendar & Maps</h2>
+              <div class="muted">Calendar and your current location</div>
+
+              <div style="margin-top:12px">
+                <div style="margin-bottom:8px"><strong>Calendar</strong></div>
+                <iframe title="Google Calendar" src="https://calendar.google.com/calendar/embed?src=en.indian%23holiday%40group.v.calendar.google.com&ctz=Asia%2FCalcutta" height="220" style="width:100%;border:0;border-radius:12px;"></iframe>
+              </div>
+
+              <div style="margin-top:12px">
+                <div style="display:flex;gap:10px;align-items:center">
+                  <div style="flex:1">
+                    <div style="font-weight:700;margin-bottom:6px">Maps (Default: Ahmedabad)</div>
+                    <div id="locationInfo" class="muted">Click 'Get Location' to view your position</div>
+                  </div>
+                  <div>
+                    <button id="getLocationBtn" class="ghost" aria-label="Get current location">Get Location</button>
+                  </div>
+                </div>
+
+                <div style="margin-top:10px">
+                  <iframe id="mapIframe" title="Map preview" height="220" src="https://www.google.com/maps?q=23.0225,72.5714&z=12&output=embed" style="width:100%;border-radius:12px;border:0;"></iframe>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tutorials quick -->
+            <div class="card" style="margin-top:18px" id="tutorialsPageCard">
+              <h2>Tutorials — Video Guides</h2>
+              <div class="muted">Short friendly video lessons to help seniors use phone features</div>
+
+              <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+                <div class="assist-card">
+                  <div style="font-weight:700">How to use a smartphone (Beginner)</div>
+                  <div style="margin-top:8px" class="muted">Video: basic phone usage</div>
+                  <div style="margin-top:8px"><a class="ghost" href="https://www.youtube.com/watch?v=3wYIaCmEs88" target="_blank" rel="noopener">Watch</a></div>
+                </div>
+
+                <div class="assist-card">
+                  <div style="font-weight:700">How to make a video call</div>
+                  <div style="margin-top:8px" class="muted">Step-by-step video call instructions</div>
+                  <div style="margin-top:8px"><a class="ghost" href="https://www.youtube.com/watch?v=kS1ZrgY5H2w" target="_blank" rel="noopener">Watch</a></div>
+                </div>
+
+                <div class="assist-card">
+                  <div style="font-weight:700">WhatsApp Video Call</div>
+                  <div style="margin-top:8px" class="muted">Using WhatsApp for video calls</div>
+                  <div style="margin-top:8px"><a class="ghost" href="https://www.youtube.com/watch?v=VbJ6P2Wwa9A" target="_blank" rel="noopener">Watch</a></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- right column -->
+          <aside>
+            <div class="card widget" id="assistanceCard">
+              <h2>Assistance</h2>
+              <div class="muted">Quick support options</div>
+
+              <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;gap:8px;align-items:center">
+                  <div style="flex:1">
+                    <div style="font-weight:700">Call Support</div>
+                    <div class="muted">Reach our helpline for urgent help</div>
+                  </div>
+                  <a class="contact-link" href="tel:+919876543210" style="background:linear-gradient(90deg,var(--accent-2),var(--accent));padding:8px 12px;border-radius:8px;color:white;text-decoration:none">Call</a>
+                </div>
+
+                <div>
+                  <div style="font-weight:700">Local Volunteers</div>
+                  <div class="muted">We can connect you with a local helper to teach tech</div>
+                </div>
+
+                <div>
+                  <div style="font-weight:700">Practice Mode</div>
+                  <div class="muted">Try actions here without real effects (safe practice)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card widget" id="aiAssistantCard" aria-live="polite">
+              <h2>AI Assistant</h2>
+              <div class="muted">Ask CareConnect — type or speak. The assistant will read answers aloud.</div>
+
+              <div style="margin-top:12px" class="chat-panel" aria-label="AI assistant panel">
+                <div id="chatWindow" class="chat-window" role="log" aria-live="polite" aria-atomic="false"></div>
+
+                <div class="chat-controls" style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                  <input id="chatField" class="chat-input" type="text" placeholder="Ask: 'How do I set a reminder?'" aria-label="Chat input" style="flex:1;padding:10px;border-radius:10px;border:1px solid #e1ecff;">
+                  <button id="micBtn" class="ghost" title="Speak">🎤</button>
+                  <button id="sendBtn" class="primary" title="Send">Send</button>
+                </div>
+
+                <div style="margin-top:10px" class="muted">Try: "add reminder 08:00 take meds" or "where am I"</div>
+              </div>
+            </div>
+
+            <div class="card widget">
+              <h2>Contact</h2>
+              <div class="muted">Get in touch with family or our support</div>
+
+              <div style="margin-top:12px" class="contact-links">
+                <a href="mailto:riddhis2805@gmail.com">Email Support</a>
+                <a href="tel:+919876543210">Call +91 98765 43210</a>
+                <a class="whatsapp-link" href="https://wa.me/919876543210?text=Hello%20CareConnect" target="_blank" rel="noopener">Go to WhatsApp</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- REMINDERS PAGE -->
+    <section id="remindersPage" class="page" aria-label="Reminders page" style="display:none;">
+      <div class="container">
+        <h2>Reminders</h2>
+        <p class="muted">Full view & management of all reminders.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 320px; gap:18px; margin-top:12px">
+          <div class="card">
+            <h2>All Reminders</h2>
+            <div id="allRemindersList" style="margin-top:12px"></div>
+          </div>
+
+          <div class="card">
+            <h2>Add Reminder</h2>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+              <select id="fullMedPreset">
+                <option value="">Select medication</option>
+                <option value="Take BP Tablet">Take BP Tablet</option>
+                <option value="Take Diabetes Medicine">Take Diabetes Medicine</option>
+                <option value="Take Thyroid Tablet">Take Thyroid Tablet</option>
+                <option value="Take Vitamin D Tablet">Take Vitamin D Tablet</option>
+                <option value="Take Injection">Take Injection</option>
+              </select>
+
+              <input id="fullRemText" type="text" placeholder="Reminder text">
+              <input id="fullRemTime" type="time">
+              <button class="primary" id="fullAddBtn">Add Reminder</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TUTORIALS PAGE -->
+    <section id="tutorialsPage" class="page" aria-label="Tutorials" style="display:none;">
+      <div class="container">
+        <h2>Tutorials</h2>
+        <p class="muted">Video tutorials to teach phone use and video calling.</p>
+        <div style="display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:12px">
+          <div class="card">
+            <h3>Video Guides</h3>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
+              <a href="https://www.youtube.com/watch?v=3wYIaCmEs88" target="_blank" rel="noopener">📱 How to Use a Smartphone (Beginner)</a>
+              <a href="https://www.youtube.com/watch?v=kS1ZrgY5H2w" target="_blank" rel="noopener">📞 How to Make a Video Call</a>
+              <a href="https://www.youtube.com/watch?v=VbJ6P2Wwa9A" target="_blank" rel="noopener">📹 How to Use WhatsApp Video Call</a>
+            </div>
+          </div>
+          <div class="card"><h3>Short Clips</h3><iframe width="100%" height="180" src="https://www.youtube.com/embed/3wYIaCmEs88" title="Smartphone basics" allowfullscreen style="border-radius:10px;border:0;"></iframe></div>
+        </div>
+      </div>
+    </section>
+<!-- AI ASSISTANT PAGE -->
+<section id="assistantPage" class="page" aria-label="AI Assistant" style="display:none;">
+  <div class="container">
+
+    <h2>AI Assistant</h2>
+    <p class="muted">Get instant help with reminders, health tips, and daily support.</p>
+
+    <!-- BIG BUTTON -->
+    <button onclick="document.getElementById('assistantCard').scrollIntoView({behavior:'smooth'})"
+            style="
+              width:100%;
+              padding:18px;
+              font-size:1.35rem;
+              background:linear-gradient(90deg,var(--accent-2),var(--accent));
+              color:white;
+              border:none;
+              border-radius:14px;
+              margin-top:16px;
+              cursor:pointer;
+              box-shadow:0 4px 10px rgba(0,0,0,0.15);
+            ">
+      💬 Open AI Assistant
+    </button>
+
+    <!-- AI ASSISTANT CARD -->
+    <div id="assistantCard"
+         style="
+            margin-top:22px;
+            padding:22px;
+            background:white;
+            border-radius:14px;
+            box-shadow:0 6px 18px rgba(0,0,0,0.12);
+            border:1px solid #e8e8e8;
+         ">
+
+      <h3 style="font-size:1.45rem;margin-bottom:12px;color:var(--primary)">
+        Your Personal Support Assistant
+      </h3>
+
+      <p style="font-size:1.1rem;line-height:1.6;color:var(--muted)">
+        Ask anything — medication reminders, daily tasks, health questions, or help using SimplyCare.
+      </p>
+
+      <!-- CHATBOX -->
+      <div style="
+          margin-top:18px;
+          padding:14px;
+          height:260px;
+          overflow-y:auto;
+          border-radius:10px;
+          background:#fafafa;
+          border:1px solid #ddd;
+        ">
+        <div id="assistantMessages" style="font-size:1.1rem;color:#444">
+          👋 <strong>Hello! How can I assist you today?</strong>
+        </div>
+      </div>
+
+      <!-- INPUT BOX -->
+      <div style="margin-top:16px;display:flex;gap:10px;">
+        <input id="assistantInput" type="text" placeholder="Type your message..."
+               style="
+                 flex:1;
+                 padding:12px;
+                 font-size:1.1rem;
+                 border-radius:10px;
+                 border:1px solid #bbb;
+               ">
+        <button id="assistantSendBtn"
+                style="
+                  padding:12px 18px;
+                  font-size:1.15rem;
+                  background:var(--accent);
+                  color:rgb(169, 217, 239);
+                  border:none;
+                  border-radius:10px;
+                  cursor:pointer;
+                ">
+          Send
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+    <!-- CONTACT PAGE -->
+<section id="contactPage" class="page" aria-label="Contact" style="display:none;">
+  <div class="container">
+    <h2>Contact</h2>
+    <p class="muted">Email or call our support for any questions.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:12px">
+
+      <!-- LEFT SIDE FORM -->
+      <div class="card">
+        <h3>Send a Message</h3>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+          <input id="contactName" type="text" placeholder="Your name">
+          <input id="contactEmail" type="email" placeholder="Email">
+          <textarea id="contactMsg" rows="4" placeholder="Message"></textarea>
+          <button id="sendMsgBtn" class="primary">Send Message</button>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE SUPPORT INFO -->
+      <div class="card">
+        <h3>Support Info</h3>
+
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px;font-size:1.05rem">
+
+          <!-- EMAIL BUTTON -->
+          <a href="mailto:riddhis2805@gmail.com"
+             style="background:linear-gradient(90deg,var(--accent-2),var(--accent));
+             padding:10px 14px;border-radius:10px;color:white;text-decoration:none;
+             width:fit-content;display:block;">
+             Email Support
+          </a>
+
+          <!-- CALL BUTTON -->
+          <a href="tel:+919876543210"
+             style="background:linear-gradient(90deg,var(--accent-2),var(--accent));
+             padding:10px 14px;border-radius:10px;color:white;text-decoration:none;
+             width:fit-content;display:block;">
+             Call +91 98765 43210
+          </a>
+
+          <!-- WHATSAPP BUTTON -->
+          <a href="https://wa.me/919876543210?text=Hello%20CareConnect" target="_blank"
+             style="background:linear-gradient(90deg,var(--accent-2),var(--accent));
+             padding:10px 14px;border-radius:10px;color:white;text-decoration:none;
+             width:fit-content;display:block;">
+             Go to WhatsApp
+          </a>
+
+          <!-- ADDRESS -->
+          <div style="margin-top:10px;color:var(--muted)">
+            <strong>Address:</strong> 123 Care Street, Health City
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+    <!-- FAVORITES PAGE -->
+    <section id="favoritesPage" class="page" aria-label="Favorites" style="display:none;">
+      <div class="container">
+        <h2>Favorites</h2>
+        <p class="muted">Save quick contacts, links or locations.</p>
+        <div class="card">
+          <input id="favInput" placeholder="Add favourite (name, phone, link)"/>
+          <div style="margin-top:10px;display:flex;gap:10px;">
+            <button class="primary" onclick="addFavorite()">Add to Favorites</button>
+            <button class="ghost" onclick="clearFavorites()">Clear</button>
+          </div>
+          <div id="favList" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      © 2025 CareConnect — Designed for seniors • Built with care
+    </div>
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    /* ---------- GLOBAL & NAV ---------- */
+    const pages = document.querySelectorAll('.page');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    function hideAllPages(){ pages.forEach(p => p.style.display = 'none'); }
+    function removeActiveNav(){ navLinks.forEach(n => n.classList.remove('active')); }
+
+    function showPage(id){
+      hideAllPages();
+      const el = document.getElementById(id);
+      if(el){ el.style.display = 'block'; window.scrollTo({top:0,behavior:'smooth'}); }
+      removeActiveNav();
+      const link = document.querySelector('.nav-link[data-page="'+id+'"]');
+      if(link) link.classList.add('active');
+    }
+
+    function navClick(e){
+      e.preventDefault();
+      const page = e.currentTarget.getAttribute('data-page');
+      showPage(page);
+    }
+
+    /* ---------- Greeting ---------- */
+    (function setGreeting(){
+      const g = document.getElementById('greeting');
+      const hr = new Date().getHours();
+      g.textContent = hr < 12 ? '🌞 Good Morning!' : hr < 18 ? '🌤️ Good Afternoon!' : '🌙 Good Evening!';
+    })();
+
+    /* ---------- TEXT SIZE SWITCHER (global --scale) ---------- */
+    function setTextSize(size){
+      if(size === 'normal'){ document.documentElement.style.setProperty('--scale','1.0'); }
+      else if(size === 'big'){ document.documentElement.style.setProperty('--scale','1.15'); }
+      else if(size === 'verybig'){ document.documentElement.style.setProperty('--scale','1.3'); }
+      showToast('Text size updated');
+    }
+
+    // start on dashboard
+    showPage('dashboard');
+
+    /* ---------- REMINDERS (localStorage) ---------- */
+    const reminderListEl = document.getElementById('reminderList');
+    const allRemindersEl = document.getElementById('allRemindersList');
+    const favListEl = document.getElementById('favList');
+
+    let reminders = JSON.parse(localStorage.getItem('careconnect_reminders') || '[]');
+
+    function escapeHtml(text){ return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+    function renderReminders(){
+      // dashboard small list (next 6)
+      reminderListEl.innerHTML = '';
+      const next = reminders.slice(0,6);
+      if(next.length === 0) reminderListEl.innerHTML = '<div class="muted">No reminders yet</div>';
+      next.forEach((r, idx) => {
+        const div = document.createElement('div');
+        div.className = 'rem-item';
+        div.innerHTML = `
+          <div class="info">
+            <div style="font-weight:700">${escapeHtml(r.text)}</div>
+            <div class="muted">${r.time}</div>
+          </div>
+          <div class="rem-actions">
+            <button class="ghost" onclick="editReminder(${idx})">Edit</button>
+            <button class="ghost" onclick="deleteReminder(${idx})">Delete</button>
+            <button class="ghost" onclick="saveToFavorites(${idx})">☆ Fav</button>
+          </div>
+        `;
+        reminderListEl.appendChild(div);
+      });
+
+      // full list page
+      allRemindersEl && (allRemindersEl.innerHTML = '');
+      if(allRemindersEl){
+        if(reminders.length===0) allRemindersEl.innerHTML = '<div class="muted">No reminders</div>';
+        reminders.forEach((r, i) => {
+          const node = document.createElement('div');
+          node.className = 'rem-item';
+          node.innerHTML = `
+            <div class="info">
+              <div style="font-weight:700">${escapeHtml(r.text)}</div>
+              <div class="muted">${r.time}</div>
+            </div>
+            <div class="rem-actions">
+              <button class="ghost" onclick="editReminder(${i})">Edit</button>
+              <button class="ghost" onclick="deleteReminder(${i})">Delete</button>
+              <button class="ghost" onclick="saveToFavorites(${i})">☆ Fav</button>
+            </div>
+          `;
+          allRemindersEl.appendChild(node);
+        });
+      }
+    }
+
+    document.getElementById('addReminder').addEventListener('click', () => {
+      const preset = document.getElementById('medPreset').value;
+      const txt = document.getElementById('reminderText').value.trim();
+      const tm = document.getElementById('reminderTime').value;
+      const text = preset || txt;
+      if(!text || !tm){ alert('Please enter both text and time'); return; }
+      reminders.unshift({text, time:tm, created:Date.now()});
+      saveReminders(); clearReminderInputs(); renderReminders(); showToast('Reminder added');
+    });
+
+    document.getElementById('fullAddBtn')?.addEventListener('click', () => {
+      const preset = document.getElementById('fullMedPreset').value;
+      const txt = document.getElementById('fullRemText').value.trim();
+      const tm = document.getElementById('fullRemTime').value;
+      const text = preset || txt;
+      if(!text || !tm){ alert('Please enter both text and time'); return; }
+      reminders.unshift({text,time:tm,created:Date.now()});
+      saveReminders(); document.getElementById('fullRemText').value=''; document.getElementById('fullRemTime').value='';
+      renderReminders(); showToast('Reminder added');
+    });
+
+    function editReminder(i){
+      const newText = prompt('Edit reminder text:', reminders[i].text);
+      if(newText !== null){
+        reminders[i].text = newText.trim() || reminders[i].text;
+        saveReminders(); renderReminders(); showToast('Reminder updated');
+      }
+    }
+
+    function deleteReminder(i){
+      if(!confirm('Delete this reminder?')) return;
+      reminders.splice(i,1);
+      saveReminders(); renderReminders(); showToast('Reminder deleted');
+    }
+
+    function clearReminderInputs(){
+      document.getElementById('reminderText').value='';
+      document.getElementById('reminderTime').value='';
+      document.getElementById('medPreset').value='';
+    }
+
+    function saveReminders(){ localStorage.setItem('careconnect_reminders', JSON.stringify(reminders)); }
+
+    // initial render
+    renderReminders();
+
+    // reminders checker every minute (notify & speak)
+    setInterval(() => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,'0');
+      const mm = String(now.getMinutes()).padStart(2,'0');
+      const current = hh + ':' + mm;
+      reminders.forEach(r => {
+        if(r.time === current && !r._notified){
+          r._notified = true;
+          showToast(`Reminder: ${r.text}`, 6000);
+          speak(`Reminder: ${r.text}`);
+        }
+      });
+    }, 60000);
+
+    /* ---------- LOCATION (Geolocation) ---------- */
+    document.getElementById('getLocationBtn').addEventListener('click', () => {
+      if(!navigator.geolocation){ alert('Geolocation not supported.'); return; }
+      document.getElementById('locationInfo').textContent = 'Locating…';
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude.toFixed(5);
+        const lon = pos.coords.longitude.toFixed(5);
+        document.getElementById('locationInfo').innerHTML = `Lat: ${lat}, Lon: ${lon}`;
+        document.getElementById('mapIframe').src = `https://www.google.com/maps?q=${lat},${lon}&z=15&output=embed`;
+      }, err => {
+        document.getElementById('locationInfo').textContent = 'Unable to get location';
+      }, {enableHighAccuracy:true,timeout:10000});
+    });
+
+    /* ---------- CONTACT SEND ---------- */
+    document.getElementById('sendMsgBtn').addEventListener('click', () => {
+      const name = document.getElementById('contactName').value.trim();
+      const email = document.getElementById('contactEmail').value.trim();
+      const msg = document.getElementById('contactMsg').value.trim();
+      if(!name || !email || !msg){ alert('Please fill all fields'); return; }
+      // simulate send
+      document.getElementById('contactName').value=''; document.getElementById('contactEmail').value=''; document.getElementById('contactMsg').value='';
+      showToast('Message sent — support will contact you shortly');
+    });
+
+    /* ---------- Practice mode ---------- */
+    document.getElementById('practiceBtn')?.addEventListener('click', () => {
+      alert('Practice Mode: the app will simulate actions without real effects.');
+    });
+
+    /* ---------- Favorites ---------- */
+    let favorites = JSON.parse(localStorage.getItem('careconnect_favorites') || '[]');
+    function renderFavorites(){
+      const box = document.getElementById('favList');
+      if(!box) return;
+      box.innerHTML = '';
+      if(favorites.length === 0){ box.innerHTML = '<div class="muted">No favorites yet</div>'; return; }
+      favorites.forEach((f,i) => {
+        const node = document.createElement('div');
+        node.style.padding='10px';
+        node.style.margin='8px 0';
+        node.style.borderRadius='10px';
+        node.style.background='white';
+        node.style.boxShadow='0 6px 14px rgba(0,0,0,0.06)';
+        node.innerHTML = `<div style="font-weight:700">${escapeHtml(f)}</div><div style="margin-top:6px"><button class="ghost" onclick="removeFavorite(${i})">Remove</button></div>`;
+        box.appendChild(node);
+      });
+    }
+    function addFavorite(){
+      const v = document.getElementById('favInput').value.trim();
+      if(!v) return alert('Type something to add.');
+      favorites.unshift(v);
+      localStorage.setItem('careconnect_favorites', JSON.stringify(favorites));
+      document.getElementById('favInput').value='';
+      renderFavorites();
+      showToast('Added to favorites');
+    }
+    function removeFavorite(i){ favorites.splice(i,1); localStorage.setItem('careconnect_favorites', JSON.stringify(favorites)); renderFavorites(); showToast('Removed'); }
+    function clearFavorites(){ if(!confirm('Clear all favorites?')) return; favorites=[]; localStorage.setItem('careconnect_favorites', JSON.stringify(favorites)); renderFavorites(); }
+
+    renderFavorites();
+
+    function saveToFavorites(remIdx){
+      const r = reminders[remIdx];
+      if(!r) return;
+      favorites.unshift(`${r.text} — ${r.time}`);
+      localStorage.setItem('careconnect_favorites', JSON.stringify(favorites));
+      renderFavorites();
+      showToast('Saved to favorites');
+    }
+
+    /* ---------- Toast (simple notification) ---------- */
+    function showToast(text, ms = 3000){
+      const div = document.createElement('div');
+      div.className = 'toast';
+      div.textContent = text;
+      document.body.appendChild(div);
+      setTimeout(()=> div.remove(), ms);
+    }
+
+    /* ---------- AI Assistant (local rule-based) ---------- */
+    const chatWindow = document.getElementById('chatWindow');
+    const chatField = document.getElementById('chatField');
+    const sendBtn = document.getElementById('sendBtn');
+    const micBtn = document.getElementById('micBtn');
+
+    function appendMessage(side, text){
+      const row = document.createElement('div');
+      row.className = 'msg ' + (side === 'user' ? 'user' : 'bot');
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble ' + (side === 'bot' ? 'bot' : 'user');
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      chatWindow.appendChild(row);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    appendMessage('bot','Hello — I am CareConnect. Ask about reminders, appointments, maps, or help.');
+
+    function sendChat(){
+      const txt = chatField.value.trim();
+      if(!txt) return;
+      appendMessage('user', txt);
+      chatField.value = '';
+      setTimeout(()=> {
+        const reply = aiReply(txt);
+        appendMessage('bot', reply);
+        speak(reply);
+      }, 400);
+    }
+
+    sendBtn.addEventListener('click', sendChat);
+    chatField.addEventListener('keydown', (e)=> { if(e.key === 'Enter') sendChat(); });
+
+    function aiReply(q){
+      const t = q.toLowerCase();
+      if(t.includes('medicine') || t.includes('tablet') || t.includes('dose') || t.includes('pill')){
+        return "To set a medicine reminder: choose a medication from the dropdown or say, e.g., 'add reminder 08:00 Take BP Tablet'.";
+      }
+      if(t.includes('reminder') || t.includes('remind')) return "Your reminders appear on the Dashboard and Reminders page. Say 'add reminder 08:00 Take medicine' to add one.";
+      if(t.includes('where') || t.includes('location') || t.includes('map')) return "Use the Get Location button to show your position on the map.";
+      if(t.startsWith('add reminder')){
+        const timeMatch = q.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+        const time = timeMatch ? timeMatch[0] : null;
+        const text = q.replace(/add reminder/i,'').replace(time||'','').trim();
+        if(text && time){ reminders.unshift({text,time,created:Date.now()}); saveReminders(); renderReminders(); return `Added reminder "${text}" at ${time}.`; }
+        else return "Please say: add reminder HH:MM Your reminder text (time in 24h)";
+      }
+      if(t.includes('hello')||t.includes('hi')) return "Hello! How can I assist you today?";
+      return "Sorry — try 'add reminder', 'get location', or ask help about meds.";
+    }
+
+    /* ---------- Speech (TTS) ---------- */
+    function speak(text){
+      if(!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 1;
+      u.pitch = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }
+
+    /* ---------- Speech-to-text (mic) ---------- */
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    let recognition = null;
+    function startMic(){
+      if(!SpeechRecognition){ alert('Speech recognition not supported in this browser.'); return; }
+      if(!recognition){
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-IN';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.onstart = () => { micBtn.textContent = '🎙️'; micBtn.disabled = true; };
+        recognition.onresult = (e) => {
+          const txt = e.results[0][0].transcript;
+          chatField.value = txt;
+          setTimeout(()=> sendChat(), 300);
+        };
+        recognition.onerror = (e) => { console.error(e); micBtn.textContent='🎤'; micBtn.disabled=false; };
+        recognition.onend = () => { micBtn.textContent='🎤'; micBtn.disabled=false; };
+      }
+      try { recognition.start(); } catch(err){ console.warn('mic start error', err); }
+    }
+    micBtn.addEventListener('click', startMic);
+
+    /* ---------- Accessibility hotkey "/" focus chat ---------- */
+    window.addEventListener('keydown', (e) => {
+      if(e.key === '/' && document.activeElement !== chatField){ e.preventDefault(); chatField.focus(); }
+    });
+
+    /* ---------- Init ---------- */
+    document.addEventListener('DOMContentLoaded', () => { renderReminders(); renderFavorites(); showPage('dashboard'); });
+
+  </script>
+</body>
+</html>
